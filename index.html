@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel da Oficina</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ea580c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Painel da Oficina">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html,body{margin:0;height:100%;background:#0f172a;color:#fff;font:16px/1.4 system-ui,-apple-system,sans-serif}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#0f172a}
+  #barra{display:none;position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#1e293b;box-shadow:0 -4px 16px #0006;z-index:5}
+  #barra p{margin:0 0 10px}
+  .btn{display:inline-block;border:0;border-radius:10px;padding:12px 16px;font-size:16px;font-weight:600;background:#ea580c;color:#fff;text-decoration:none;margin:4px 6px 0 0}
+  .sec{background:#334155}
+  #ios{display:none}
+</style>
+</head>
+<body>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbxBd-nh8OBipPRcqIxDf4BCk78KPKeXC1C7nKnEYukmKgAH0sxmclMALTEFP8SBjN6PPw/exec" title="Painel da Oficina" allow="camera; clipboard-write; geolocation"></iframe>
+
+<div id="barra">
+  <p id="txt"><b>Instale o Painel da Oficina</b> no seu celular para abrir com um toque.</p>
+  <p id="ios">No iPhone: toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.</p>
+  <button class="btn" id="instalar" style="display:none">Instalar</button>
+  <button class="btn sec" id="fechar">Agora não</button>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const barra = document.getElementById('barra'), btn = document.getElementById('instalar');
+  const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let evento = null;
+  if (!standalone && !localStorage.getItem('po_dispensado')) {
+    if (iOS) { document.getElementById('ios').style.display = 'block'; barra.style.display = 'block'; }
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); evento = e; btn.style.display = 'inline-block'; barra.style.display = 'block'; });
+  }
+  btn.onclick = async () => { if (!evento) return; evento.prompt(); await evento.userChoice; evento = null; barra.style.display = 'none'; };
+  document.getElementById('fechar').onclick = () => { barra.style.display = 'none'; localStorage.setItem('po_dispensado', '1'); };
+  addEventListener('appinstalled', () => { barra.style.display = 'none'; });
+</script>
+</body>
+</html>
